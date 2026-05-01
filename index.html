@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Device Locked - Screen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', monospace;
+            background: #000000;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Video background fullscreen */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        /* Overlay gelap agar teks dan foto lebih terbaca */
+        .dark-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 2;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Container utama konten di tengah */
+        .center-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Foto di tengah layar */
+        .center-photo {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(255, 75, 75, 0.3);
+            margin-bottom: 24px;
+            transition: transform 0.2s;
+            background: #1a1a2e;
+        }
+
+        .center-photo:hover {
+            transform: scale(1.02);
+        }
+
+        /* Teks LOCKED */
+        .locked-title {
+            font-size: 2.6rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #ff4d4d, #ff9a3c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 70, 70, 0.4);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .subtext {
+            color: #ffcd94;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+            padding: 5px 18px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+
+        .permanent-badge {
+            background: rgba(180, 40, 40, 0.75);
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #ffc3a0;
+            letter-spacing: 1px;
+        }
+
+        /* Gaya chat / pesan seperti di file */
+        .chat-area {
+            margin-top: 32px;
+            width: 100%;
+            background: rgba(10, 10, 20, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 12px 18px;
+            border: 1px solid rgba(255, 100, 100, 0.4);
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            color: #ffae70;
+            border-bottom: 1px dashed #ff8c5a;
+            padding-bottom: 8px;
+        }
+
+        .chat-message-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cat-start {
+            background: #2a1a1a;
+            padding: 6px 12px;
+            border-radius: 24px;
+            font-size: 0.75rem;
+            color: #ffb347;
+            font-family: monospace;
+        }
+
+        .similar-link {
+            color: #ffaa66;
+            text-decoration: none;
+            font-size: 0.8rem;
+            border-bottom: 1px dotted;
+        }
+
+        .type-message {
+            background: transparent;
+            border: 1px solid #ff8855;
+            border-radius: 40px;
+            padding: 8px 16px;
+            width: 100%;
+            margin-top: 12px;
+            color: white;
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .type-message::placeholder {
+            color: #bc9a6f;
+        }
+
+        /* footer kecil */
+        .footer-note {
+            position: fixed;
+            bottom: 16px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 3;
+            font-size: 10px;
+            color: #9e7d5e;
+            background: rgba(0,0,0,0.4);
+            padding: 4px;
+        }
+
+        @media (max-width: 550px) {
+            .center-photo {
+                width: 140px;
+                height: 140px;
+            }
+            .locked-title {
+                font-size: 1.9rem;
+            }
+            .subtext {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VIDEO BACKGROUND (ganti URL sesuai kebutuhan, contoh dari file publik) -->
+    <video class="video-background" autoplay loop muted playsinline>
+        <source src="https://gangalink.vercel.app/i/11ovbco5.mp4" type="video/mp4">
+        <!-- fallback jika video gagal : efek solid color -->
+        Your browser does not support the video tag.
+    </video>
+    
+    <div class="dark-overlay"></div>
+
+    <div class="center-content">
+        <!-- FOTO DI TENGAH LAYAR (ganti dengan URL foto atau file lokal) -->
+        <img class="center-photo" 
+             src="https://gangalink.vercel.app/i/1x2xdcqj.jpg" 
+             alt="Lock Device Photo"
+             onerror="this.src='https://picsum.photos/id/106/300/300'">
+        
+        <!-- Teks DEVICE LOCKED sesuai permintaan -->
+        <div class="locked-title">DEVICE LOCKED</div>
+        <div class="subtext"> MAMPUS KENA LOCK LU ANJ</div>
+        <div class="permanent-badge">⚠️ [PERMANENT LOCK] ⚠️</div>
+        
+        <!-- Bagian "CAT STARTED" dan "Temukan yang serupa" -->
+        </div>
+    </div>
+    
+    <div class="footer-note">
+        
+    </div>
+
+    <script>
+        // interaksi sederhana: saat klik "Temukan yang serupa" atau kirim pesan (hanya simulasi visual)
+        const similarLink = document.getElementById('similarLink');
+        const msgInput = document.getElementById('messageInput');
+        
+        similarLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('[SIMULASI] Fitur "Temukan yang serupa" — Halaman demo edukasi. Tidak ada data nyata.');
+        });
+        
+        msgInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const msg = msgInput.value.trim();
+                if (msg) {
+                    alert(`Pesan terkirim (simulasi): "${msg}"\n\nIni hanya antarmuka demo. Tidak ada pengiriman data ke server.`);
+                    msgInput.value = '';
+                } else {
+                    alert('Ketik pesan terlebih dahulu...');
+                }
+            }
+        });
+        
+        // opsi video fallback jika sumber video bermasalah
+        const videoBg = document.querySelector('.video-background');
+        if (videoBg) {
+            videoBg.addEventListener('error', () => {
+                console.log('Video background gagal dimuat, menggunakan fallback.');
+                // bisa tambahkan elemen fallback jika perlu (tidak mengganggu tampilan)
+                const overlay = document.querySelector('.dark-overlay');
+                if (overlay) overlay.style.backgroundColor = 'rgba(0,0,0,0.85)';
+            });
+        }
+    </script>
+</body>
+</html>
